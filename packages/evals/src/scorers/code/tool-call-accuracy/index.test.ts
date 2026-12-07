@@ -631,4 +631,36 @@ describe('createToolCallAccuracyScorerCode', () => {
       expect(result.preprocessStepResult?.correctOrderCalled).toBe(true);
     });
   });
+
+  describe('options validation', () => {
+    test('throws when options is null or non-object', () => {
+      expect(() => createToolCallAccuracyScorerCode(null as any)).toThrow(
+        'ToolCallAccuracyOptions must be an object',
+      );
+    });
+
+    test('throws when expectedTool is empty or whitespace', () => {
+      expect(() => createToolCallAccuracyScorerCode({ expectedTool: '' })).toThrow(
+        'expectedTool must be a non-empty string',
+      );
+      expect(() => createToolCallAccuracyScorerCode({ expectedTool: '   ' })).toThrow(
+        'expectedTool must be a non-empty string',
+      );
+    });
+
+    test('throws when expectedToolOrder is empty or contains invalid entries', () => {
+      expect(() => createToolCallAccuracyScorerCode({ expectedToolOrder: [] })).toThrow(
+        'expectedToolOrder must be a non-empty array of tool names',
+      );
+      expect(() => createToolCallAccuracyScorerCode({ expectedToolOrder: ['search', ''] })).toThrow(
+        'expectedToolOrder must contain only non-empty strings',
+      );
+    });
+
+    test('throws when strictMode is not a boolean', () => {
+      expect(() =>
+        createToolCallAccuracyScorerCode({ expectedTool: 'search', strictMode: 'true' as any }),
+      ).toThrow('strictMode must be a boolean');
+    });
+  });
 });

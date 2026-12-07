@@ -54,7 +54,28 @@ function calculateAccuracy({
 }
 
 export function createToolCallAccuracyScorerCode(options: ToolCallAccuracyOptions) {
+  if (!options || typeof options !== 'object') {
+    throw new Error('ToolCallAccuracyOptions must be an object');
+  }
+
   const { expectedTool, strictMode = false, expectedToolOrder } = options;
+
+  if (typeof strictMode !== 'boolean') {
+    throw new Error('strictMode must be a boolean');
+  }
+
+  if (expectedTool !== undefined && (typeof expectedTool !== 'string' || expectedTool.trim().length === 0)) {
+    throw new Error('expectedTool must be a non-empty string');
+  }
+
+  if (expectedToolOrder !== undefined) {
+    if (!Array.isArray(expectedToolOrder) || expectedToolOrder.length === 0) {
+      throw new Error('expectedToolOrder must be a non-empty array of tool names');
+    }
+    if (expectedToolOrder.some(tool => typeof tool !== 'string' || tool.trim().length === 0)) {
+      throw new Error('expectedToolOrder must contain only non-empty strings');
+    }
+  }
 
   if (!expectedTool && !expectedToolOrder) {
     throw new Error('Either expectedTool or expectedToolOrder must be provided');
